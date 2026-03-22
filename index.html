@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>MANJII iOS OFFICIAL WEB V3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { 
+            --neon: #00f2fe; --bg: #020305; --glass: rgba(255, 255, 255, 0.03); 
+            --border: rgba(255, 255, 255, 0.1); --purple: #a855f7; --red: #ef4444; 
+            --orange: #f97316; --gray: #ffffff; --green: #22c55e;
+        }
+        body { background: var(--bg); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+
+        /* --- TAMBAHAN STYLE BARU --- */
+        .nav-btn { position: fixed; top: 20px; right: 20px; z-index: 6000; cursor: pointer; padding: 10px; }
+        .line { width: 25px; height: 3px; background: var(--neon); margin: 5px 0; box-shadow: 0 0 10px var(--neon); transition: 0.3s; }
+
+        #side-menu { position: fixed; top: 0; right: -100%; width: 80%; height: 100%; background: rgba(2,3,5,0.95); backdrop-filter: blur(20px); z-index: 7000; transition: 0.5s; padding: 60px 30px; border-left: 1px solid var(--border); box-sizing: border-box; }
+        #side-menu.active { right: 0; }
+        .menu-item { display: block; color: #fff; text-decoration: none; font-family: 'Orbitron'; font-size: 15px; margin-bottom: 25px; letter-spacing: 2px; cursor: pointer; }
+
+        #order-page, #product-page, #sosmed-page, #status-page { position: fixed; top: 0; left: 100%; width: 100%; height: 100%; background: var(--bg); z-index: 8000; transition: 0.5s; padding: 20px; box-sizing: border-box; overflow-y: auto; }
+        #order-page.active, #product-page.active, #sosmed-page.active, #status-page.active { left: 0; }
+
+        input, select { width: 100%; padding: 15px; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: #fff; margin-bottom: 15px; font-family: inherit; outline: none; box-sizing: border-box; }
+        label { display: block; font-size: 11px; color: var(--neon); font-family: 'Orbitron'; margin-bottom: 8px; margin-top: 10px; }
+
+        /* LOADING SCREEN */
+        #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
+        .l-bar { width: 180px; height: 2px; background: rgba(255,255,255,0.05); margin-top: 15px; overflow: hidden; }
+        .l-fill { width: 0%; height: 100%; background: var(--neon); box-shadow: 0 0 10px var(--neon); transition: 0.1s; }
+
+        /* ROOM FAQ OVERLAY */
+        #faq-room { 
+            position: fixed; top: 0; left: 100%; width: 100%; height: 100%; 
+            background: var(--bg); z-index: 5000; transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+            padding: 20px; box-sizing: border-box; overflow-y: auto;
+        }
+        #faq-room.active { left: 0; }
+
+        /* INTERACTIVE FAQ ROOM */
+        #faq-interactive { 
+            position: fixed; top: 0; left: 100%; width: 100%; height: 100%; 
+            background: var(--bg); z-index: 9000; transition: 0.5s; padding: 20px; box-sizing: border-box; overflow-y: auto;
+        }
+        #faq-interactive.active { left: 0; }
+
+        .hero { padding: 60px 20px 30px 20px; text-align: center; background: radial-gradient(circle at top, rgba(0,242,254,0.1), transparent); }
+        .brand { font-family: 'Orbitron'; font-size: 26px; letter-spacing: 4px; margin: 0; text-transform: uppercase; }
+        .brand span { color: var(--neon); text-shadow: 0 0 15px var(--neon); }
+
+        .container { padding: 20px; }
+        .section-title { font-family: 'Orbitron'; font-size: 13px; color: var(--neon); margin: 30px 0 15px 0; letter-spacing: 2px; text-transform: uppercase; border-left: 3px solid var(--neon); padding-left: 10px; }
+        .card { background: var(--glass); border: 1px solid var(--border); border-radius: 20px; padding: 20px; backdrop-filter: blur(10px); margin-bottom: 20px; }
+
+        .status-item { display: flex; align-items: center; font-size: 12px; margin-bottom: 12px; line-height: 1.4; color: #fff; }
+        .status-item span { margin-right: 10px; font-size: 16px; }
+
+        .btn-trans { display: block; width: 100%; padding: 16px; background: var(--glass); border: 1px solid var(--border); border-radius: 15px; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 12px; text-align: left; transition: 0.3s; box-sizing: border-box; }
+        .btn-trans:active { background: rgba(0,242,254,0.1); border-color: var(--neon); transform: scale(0.98); }
+        .desc { font-size: 12px; color: #fff; margin-top: -8px; margin-bottom: 15px; padding-left: 5px; display: block; opacity: 0.9; }
+
+        .list-box { padding-left: 15px; border-left: 1px solid var(--neon); margin-bottom: 20px; }
+        .list-box div { font-size: 13px; color: #fff; margin-bottom: 8px; }
+
+        .chat-bubble { background: var(--glass); border: 1px solid var(--border); padding: 15px; border-radius: 15px; margin-bottom: 15px; font-size: 14px; line-height: 1.6; }
+        .chat-bot { border-left: 3px solid var(--neon); color: #fff; }
+        .chat-bot b { color: var(--neon); font-family: 'Orbitron'; font-size: 10px; display: block; margin-bottom: 5px; }
+
+        footer { text-align: center; padding: 40px 20px; border-top: 1px solid #111; }
+
+        /* CSS BARU UNTUK SYSTEM STATUS HEADER */
+        .status-header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .status-text-info { flex: 1; }
+        .btn-refresh-mini { background: var(--glass); border: 1px solid var(--neon); border-radius: 12px; color: var(--neon); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: 0.3s; }
+        .btn-refresh-mini:active { transform: rotate(180deg) scale(0.9); background: rgba(0,242,254,0.1); }
+        .product-status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .dot-indicator { color: var(--green); font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="nav-btn" onclick="openSidebar()">
+    <div class="line"></div><div class="line"></div><div class="line"></div>
+</div>
+
+<div id="side-menu">
+    <div onclick="closeSidebar()" style="color:var(--neon); font-family:'Orbitron'; font-size:10px; margin-bottom:40px;">CLOSE [X]</div>
+    <div class="menu-item" onclick="showOrder()">MENU ORDER</div>
+    <div class="menu-item" onclick="showProduct()">DAFTAR PRODUK</div>
+    <div class="menu-item" onclick="showStatus()">TOOLS STATUS</div>
+    <a href="https://wa.me/6283845203074" class="menu-item" style="text-decoration:none;">CONTACT SUPPORT</a>
+    <div class="menu-item" onclick="openFAQMenu(); closeSidebar();">FAQ</div>
+    <div class="menu-item" onclick="showSosmed()">SOSIAL MEDIA</div>
+</div>
+
+<div id="status-page">
+    <div onclick="closeStatus()" style="color:var(--neon); font-family:'Orbitron'; font-size:10px; margin-bottom:30px; cursor:pointer;">&larr; KEMBALI</div>
+    
+    <div class="status-header-container">
+        <div class="status-text-info">
+            <div style="font-family:'Orbitron'; color:var(--neon); font-size:16px; font-weight:900; letter-spacing:1px;">SYSTEM STATUS</div>
+            <div style="font-size:11px; color:#fff; margin-top:4px;">Status terkini dari semua produk tools MANJII iOS</div>
+        </div>
+        <div class="btn-refresh-mini" onclick="refreshSystem()">
+            <i class="fas fa-sync-alt"></i>
+        </div>
+    </div>
+
+    <div class="btn-trans" style="pointer-events:none; border-color:var(--border); padding: 18px;">
+        <div class="product-status-row">
+            <span style="font-family:'Orbitron'; font-size:12px; letter-spacing:1px;">TOOLS ANDROID</span>
+            <span class="dot-indicator">🟢</span>
+        </div>
+        <div style="height:1px; background:var(--border); margin: 12px 0;"></div>
+        <div class="product-status-row" style="margin-bottom:0;">
+            <span style="font-family:'Orbitron'; font-size:12px; letter-spacing:1px;">TOOLS iOS</span>
+            <span class="dot-indicator">🟢</span>
+        </div>
+    </div>
+
+    <div class="section-title">Information Status System MANJII iOS</div>
+    <div class="card">
+        <div class="status-item"><span>🟣</span> <b>Testing:</b> Pembaruan keamanan sedang diuji coba.</div>
+        <div class="status-item"><span>🔴</span> <b>Detected:</b> Jangan gunakan sampai pembaruan selesai.</div>
+        <div class="status-item"><span>🟠</span> <b>Risk:</b> Laporan ban terdeteksi, gunakan dengan bijak.</div>
+        <div class="status-item"><span>⚪</span> <b>Updating:</b> Sedang pengerjaan fitur pembaruan game terbaru.</div>
+        <div class="status-item"><span>🟢</span> <b>Safe:</b> Bekerja sempurna tanpa laporan ban.</div>
+    </div>
+</div>
+
+<div id="sosmed-page">
+    <div onclick="closeSosmed()" style="color:var(--neon); font-family:'Orbitron'; font-size:10px; margin-bottom:30px; cursor:pointer;">&larr; KEMBALI</div>
+    <div class="btn-trans" style="text-align:center; border-color:var(--neon); pointer-events:none; font-family:'Orbitron'; letter-spacing:2px;">SOSIAL MEDIA</div>
+    <p style="font-size:12px; color:#fff; text-align:center; margin-top:20px; margin-bottom:25px;">Hubungi atau ikuti sosial media resmi Manjii iOS di bawah ini.</p>
+    <a href="https://wa.me/6283845203074" class="btn-trans" style="display: flex; align-items: center; border-color: var(--green);">
+        <i class="fab fa-whatsapp" style="font-size: 20px; color: var(--green); margin-right: 15px;"></i>
+        <div><b style="display: block; font-size: 14px;">Whatsapp</b><span style="font-size: 11px; color: #fff; opacity: 0.8;">083845203074</span></div>
+    </a>
+    <a href="https://www.tiktok.com/@manjiixit" class="btn-trans" style="display: flex; align-items: center; border-color: #fff;">
+        <i class="fab fa-tiktok" style="font-size: 20px; color: #fff; margin-right: 15px;"></i>
+        <div><b style="display: block; font-size: 14px;">TikTok</b><span style="font-size: 11px; color: #fff; opacity: 0.8;">@manjiixit</span></div>
+    </a>
+    <a href="https://t.me/manjiiescobar" class="btn-trans" style="display: flex; align-items: center; border-color: #0088cc;">
+        <i class="fab fa-telegram" style="font-size: 20px; color: #0088cc; margin-right: 15px;"></i>
+        <div><b style="display: block; font-size: 14px;">Telegram</b><span style="font-size: 11px; color: #fff; opacity: 0.8;">@manjiiescobar</span></div>
+    </a>
+</div>
+
+<div id="faq-interactive">
+    <div onclick="closeFAQMenu()" style="color:var(--neon); font-family:'Orbitron'; font-size:10px; margin-bottom:30px; cursor:pointer;">&larr; KEMBALI</div>
+    <div class="btn-trans" style="text-align:center; border-color:var(--neon); pointer-events:none; font-family:'Orbitron'; letter-spacing:2px;">FAQ</div>
+    <p style="font-size:20px; font-weight:800; color:#fff; text-align:center; margin-top:15px; margin-bottom:5px;">Pertanyaan yang paling sering ditanyakan user.</p>
+    <p style="font-size:12px; color:#fff; text-align:center; margin-bottom:25px; opacity:0.8;">Biar user lebih paham sebelum order dan admin tidak terlalu sering menjawab pertanyaan yang sama.</p>
+    <div class="btn-trans" style="border-color:rgba(255,255,255,0.2); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Apakah Tools Android/iOS aman?</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Tentu saja aman. Produk kami dirancang dengan sistem bypass tingkat tinggi yang terus di-update mengikuti perkembangan sistem anti-cheat game. Kami mengutamakan keamanan akun utama user agar bisa bermain dengan tenang tanpa drama banned.</span>
+    </div>
+    <div id="interactive-display" style="margin-top: 20px;"></div>
+    <div style="margin-top:10px;">
+        <p style="font-size:10px; color:var(--neon); margin-bottom:10px; font-family:'Orbitron';">PILIH PERTANYAAN LAIN:</p>
+        <div class="btn-trans" onclick="askInteractive('4')">1. Bagaimana kalo key tools tiba tiba invalid?</div>
+        <div class="btn-trans" onclick="askInteractive('5')">2. Gimana kalo nanti epep tiba tiba update?</div>
+        <div class="btn-trans" onclick="askInteractive('6')">3. Apakah work?</div>
+    </div>
+</div>
+
+<div id="product-page">
+    <div onclick="closeProduct()" style="color:var(--neon); font-family:'Orbitron'; font-size:10px; margin-bottom:30px; cursor:pointer;">&larr; KEMBALI</div>
+    <div class="btn-trans" style="text-align:center; border-color:var(--neon); pointer-events:none; font-family:'Orbitron'; letter-spacing:2px;">DAFTAR PRODUK</div>
+    <p style="font-size:20px; font-weight:800; color:#fff; text-align:center; margin-top:15px; margin-bottom:5px;">Semua Tools & Cheat</p>
+    <p style="font-size:12px; color:#fff; text-align:center; margin-bottom:25px; opacity:0.8;">Pilih produk sesuai kebutuhan anda, lalu lanjutkan ke menu order.</p>
+
+    <div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Tools Android</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Aplikasi optimasi khusus Android yang dirancang untuk meningkatkan stabilitas frame rate dan sensitivitas layar. Sangat cocok bagi user yang ingin performa gaming maksimal tanpa kendala lag.</span>
+    </div>
+
+    <div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Tools iOS</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Tools eksklusif khusus iPhone/iPad dengan antarmuka modern. Menggunakan sistem database pribadi untuk keamanan bypass tingkat tinggi. Tersedia pilihan Lisensi: <b>1 Day, 7 Day, dan 30 Day</b>.</span>
+    </div>
+
+    <div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Cheat iOS</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Produk modifikasi premium paling dicari. Dikembangkan secara mandiri oleh Manjii iOS dengan fitur bypass terbaru yang sangat aman untuk akun utama anda.</span>
+    </div>
+
+    <div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Cheat iOS ( Aimbody )</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Fitur cheat otomatis mengunci ke area badan lawan. Memastikan setiap tembakan masuk menjadi hit yang akurat, sangat cocok untuk gaya main brutal namun tetap terkontrol.</span>
+    </div>
+
+    <div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Cheat iOS ( Aimneck )</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Fitur pengunci target pada area leher. Memberikan persentase headshot yang sangat tinggi namun terlihat sangat natural bagi penonton maupun sistem anti-cheat.</span>
+    </div>
+
+    <div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Cheat iOS ( Aimdrag )</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Mempermudah teknik drag headshot secara signifikan. Cukup geser tombol tembak, maka sistem akan membantu mengarahkan bullet ke kepala lawan secara instan.</span>
+    </div>
+
+    <div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px;">
+        <b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">Cheat iOS ( Magic Bullet )</b>
+        <span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">Peluru sakti yang memberikan damage meskipun tembakan tidak tepat sasaran. Bullet akan mengejar target terdekat dengan damage yang konsisten, sering disebut damage angin.</span>
+    </div>
+</div>
+
+<div id="order-page">
+    <div onclick="closeOrder()" style="color:var(--neon); font-family:'Orbitron'; font-size:10px; margin-bottom:30px; cursor:pointer;">&larr; KEMBALI</div>
+    <div class="btn-trans" style="text-align:center; border-color:var(--neon); pointer-events:none; font-family:'Orbitron'; letter-spacing:2px;">CHECKOUT ORDER</div>
+    <p style="font-size:16px; font-weight:800; color:#fff; text-align:center; margin-top:15px; margin-bottom:5px;">Buat order tools/cheat yang lebih rapih dan lebih jelas.</p>
+    <p style="font-size:11px; color:#fff; text-align:center; margin-bottom:25px; opacity:0.8;">Silahkan isi detail pesanan kamu di bawah ini.</p>
+    <div class="section-title">Produk</div>
+    <label>Pilih Produk</label>
+    <select id="pilih-produk" onchange="logicProduk()">
+        <option value="">-- Pilih --</option>
+        <option value="Tools Android">1. Tools Android</option>
+        <option value="Tools iOS">2. Tools iOS</option>
+        <option value="Cheat iOS">3. Cheat iOS</option>
+    </select>
+    <div id="sub-pilihan"></div>
+    <label>Email</label>
+    <input type="email" id="order-email" placeholder="contoh@gmail.com" oninput="updateSummary()">
+    <label>WhatsApp</label>
+    <input type="number" id="order-wa" placeholder="08xxxx" oninput="updateSummary()">
+    <div class="btn-trans" onclick="kirimWA()" style="background:var(--neon); color:#000; text-align:center; border:none; margin-top:20px; font-weight:800; cursor:pointer;">LANJUT KE PEMBAYARAN</div>
+
+    <div class="btn-trans" style="text-align:center; border-color:var(--purple); pointer-events:none; font-family:'Orbitron'; letter-spacing:2px; margin-top:40px;">RINGKASAN ORDER</div>
+    <div class="section-title">Detail Paket Kamu</div>
+    <div class="card" style="font-size:13px; line-height:2; color:#fff;">
+        <div>Produk : <span id="res-produk" style="color:var(--neon)">-</span></div>
+        <div>Metode Pembayaran : <span style="color:var(--neon)">QRIS</span></div>
+        <div>Aktivasi : <span style="color:var(--neon)">Manual</span></div>
+    </div>
+</div>
+
+<div id="loader">
+    <div id="loader-content">
+        <div class="brand" id="l-brand">MANJII<span>iOS</span></div>
+        <p id="l-text" style="font-family:'Orbitron'; font-size:10px; color:#fff; margin-top:20px; letter-spacing:1px; line-height:1.5;">Sedang Memuat Web...</p>
+        <div class="l-bar" id="l-bar-container"><div id="fill" class="l-fill"></div></div>
+        <p id="perc" style="font-family:'Orbitron'; font-size:12px; color:var(--neon); margin-top:10px;">0%</p>
+    </div>
+    <div id="check-container" style="display:none; text-align:center;">
+        <svg class="checkmark" id="l-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" style="width:50px; height:50px;">
+           <circle cx="26" cy="26" r="25" fill="none" stroke="#22c55e" stroke-width="2"/>
+           <path fill="none" stroke="#22c55e" stroke-width="2" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+        <p id="success-text" style="font-family:'Orbitron'; font-size:11px; color:var(--green); margin-top:10px;"></p>
+    </div>
+</div>
+
+<div id="faq-room">
+    <div onclick="closeFAQ()" style="color:var(--neon); font-family:'Orbitron'; font-size:10px; margin-bottom:30px; cursor:pointer;">&larr; KEMBALI</div>
+    <h2 class="brand" style="font-size:18px; text-align:left; margin-bottom:20px;">FAQ <span>ROOM</span></h2>
+    <div id="chat-display">
+        <div class="chat-bubble chat-bot">
+            <b>MANJII BOT:</b>
+            Halo! Saya adalah asisten otomatis MANJII iOS. Silahkan pilih pertanyaan yang sudah saya sediakan di bawah untuk mengetahui info lebih lanjut.
+        </div>
+    </div>
+    <div style="margin-top:30px;">
+        <p style="font-size:10px; color:var(--neon); margin-bottom:10px; font-family:'Orbitron';">PILIH PERTANYAAN:</p>
+        <div class="btn-trans" onclick="ask('1')">1. Apa itu Tools?</div>
+        <div class="btn-trans" onclick="ask('2')">2. Apa itu Cheat?</div>
+        <div class="btn-trans" onclick="ask('3')">3. Siapakah Manjii iOS?</div>
+    </div>
+</div>
+
+<div class="hero">
+    <h1 class="brand">MANJII<span>iOS</span></h1>
+    <p style="color:#fff; font-size:11px; letter-spacing:3px; margin-top:10px; opacity:0.8;">DEVELOPER TOOLS OFFICIAL</p>
+</div>
+
+<div class="container">
+    <div class="card">
+        <p style="font-size: 14px; color: #fff; line-height: 1.8; margin: 0;">
+            <b style="color:var(--neon);">MANJII iOS</b> adalah seorang developer tools yang berdedikasi menciptakan produk optimasi terbaik. Menjual berbagai produk mulai dari <span style="color:var(--neon)">Android hingga iPhone</span>. Banyak dikenal hingga luar negeri sebagai spesialis <b style="color:var(--neon)">Cheat iPhone Premium</b> dengan database dan key license yang terkontrol penuh secara pribadi.
+        </p>
+    </div>
+
+    <div class="section-title">Halaman Utama</div>
+    <div class="btn-trans">Tools Android</div>
+    <span class="desc">Deskripsi: Optimasi performa dan fitur khusus untuk perangkat Android.</span>
+
+    <div class="btn-trans">Tools iOS</div>
+    <span class="desc">Deskripsi: Tools eksklusif buatan MANJII dengan tampilan menarik & database pribadi.</span>
+    <div class="list-box">
+        <div>&bull; 1 Day License</div>
+        <div>&bull; 7 Day License</div>
+        <div>&bull; 30 Day License</div>
+    </div>
+
+    <div class="btn-trans">XIT iOS Premium</div>
+    <span class="desc">Deskripsi: Produk cheat iPhone paling dicari oleh pemain lokal maupun mancanegara.</span>
+    <div class="list-box">
+        <div style="color:var(--neon)">- Aimbody (Badan Headshot)</div>
+        <div style="color:var(--neon)">- Aimneck (Leher Headshot)</div>
+        <div style="color:var(--neon)">- Aimdrag (Drag Headshot)</div>
+        <div style="color:var(--neon)">- Magic Bullet (Damage Angin)</div>
+    </div>
+
+    <div class="section-title">Rekomendasi Manjii iOS</div>
+    <div class="card">
+        <p style="font-size: 13px; color: #fff; line-height: 1.6; margin: 0;">
+            Kenapa Anda harus mempercayakan kebutuhan free fire Anda kepada <b style="color:var(--neon)">MANJII iOS</b>? Karena kami adalah <b style="color:var(--neon)">Developer Tangan Pertama</b>. Berbeda dengan reseller, kami membangun sistem secara mandiri sehingga database user dan sistem key license terkontrol penuh secara pribadi. <br><br>
+            Produk kami telah melintasi batas negara dan diakui secara internasional. Dengan kualitas bypass tingkat tinggi, UI yang modern, serta dukungan update yang cepat, kami memastikan setiap produk yang Anda beli sepadan dengan ekspektasi Anda. Keamanan akun dan kepuasan pengguna adalah prioritas utama kami.
+        </p>
+    </div>
+
+    <div class="section-title">Butuh Jawaban Cepat?</div>
+    <div class="card">
+        <div class="btn-trans" onclick="openFAQ()" style="border-color:var(--neon); text-align:center; cursor:pointer;">BUKA FAQ</div>
+        <a href="https://wa.me/6283845203074" class="btn-trans" style="border-color:var(--purple); text-align:center;">CONTACT SUPPORT</a>
+    </div>
+
+    <footer>
+        <div style="font-family:'Orbitron'; font-size:10px; color:#fff; opacity:0.5;">&copy; 2026 MANJII iOS OFFICIAL</div>
+    </footer>
+</div>
+
+<script>
+function openSidebar() { document.getElementById('side-menu').classList.add('active'); }
+function closeSidebar() { document.getElementById('side-menu').classList.remove('active'); }
+function showOrder() { document.getElementById('order-page').classList.add('active'); closeSidebar(); }
+function closeOrder() { document.getElementById('order-page').classList.remove('active'); }
+function showProduct() { document.getElementById('product-page').classList.add('active'); closeSidebar(); }
+function closeProduct() { document.getElementById('product-page').classList.remove('active'); }
+function showStatus() { document.getElementById('status-page').classList.add('active'); closeSidebar(); }
+function closeStatus() { document.getElementById('status-page').classList.remove('active'); }
+function showSosmed() { document.getElementById('sosmed-page').classList.add('active'); closeSidebar(); }
+function closeSosmed() { document.getElementById('sosmed-page').classList.remove('active'); }
+function openFAQMenu() { document.getElementById('faq-interactive').classList.add('active'); }
+function closeFAQMenu() { document.getElementById('faq-interactive').classList.remove('active'); }
+
+function askInteractive(val) {
+    const display = document.getElementById('interactive-display');
+    let q = ""; let a = "";
+    if(val == '4') {
+        q = "Bagaimana kalo key tools tiba tiba invalid?";
+        a = "Jangan panik! Jika hal itu terjadi, segera hubungi Admin melalui WhatsApp. Kami menjamin kepuasan pelanggan dengan menyediakan <b>pembuatan key baru secara gratis</b> selama masa lisensi Anda masih aktif.";
+    } else if(val == '5') {
+        q = "Gimana kalo nanti epep tiba tiba update?";
+        a = "Tenang saja! Kami akan melakukan maintenance secepat mungkin setelah update in-game rilis. Anda berhak melakukan <b>klaim update secara GRATIS sebanyak 1x</b>.";
+    } else if(val == '6') {
+        q = "Apakah work?";
+        a = "Tentu saja! Kami hanya menjual produk yang sudah lolos tahap pengujian internal yang ketat. <b>MANJII iOS anti gimmick</b>; Kualitas premium adalah standar utama kami.";
+    }
+    display.innerHTML = `<div class="btn-trans" style="border-color:var(--neon); pointer-events:none; padding: 20px; margin-bottom: 20px;"><b style="color:var(--neon); font-size: 14px; display: block; margin-bottom: 8px;">${q}</b><span style="font-size:12px; color:#fff; font-weight: 400; line-height: 1.6; display: block;">${a}</span></div>`;
+    display.scrollIntoView({ behavior: 'smooth' });
+}
+
+function logicProduk() {
+    const p = document.getElementById('pilih-produk').value;
+    const sub = document.getElementById('sub-pilihan');
+    sub.innerHTML = "";
+    if(p === "Tools iOS") {
+        sub.innerHTML = '<label>Pilih Durasi</label><select id="sub-item" onchange="updateSummary()"><option value="1 Day">1 Day</option><option value="7 Day">7 Day</option><option value="30 Day">30 Day</option></select>';
+    } else if(p === "Cheat iOS") {
+        sub.innerHTML = '<label>Pilih Jenis Cheat</label><select id="sub-item" onchange="updateSummary()"><option value="Aimbody">Aimbody</option><option value="Aimneck">Aimneck</option><option value="Aimdrag">Aimdrag</option><option value="Magic Bullet">Magic Bullet</option></select>';
+    }
+    updateSummary();
+}
+
+function updateSummary() {
+    const p = document.getElementById('pilih-produk').value;
+    const s = document.getElementById('sub-item') ? document.getElementById('sub-item').value : "";
+    document.getElementById('res-produk').innerText = p + (s ? " ("+s+")" : "");
+}
+
+function kirimWA() {
+    const prod = document.getElementById('res-produk').innerText;
+    const email = document.getElementById('order-email').value;
+    const wa = document.getElementById('order-wa').value;
+    if(!prod || !email || !wa || prod === "-") return alert("Lengkapi data!");
+    const msg = `Halo Admin Manjii iOS%0A%0ASaya ingin order:%0AProduk: ${prod}%0AEmail: ${email}%0AWA: ${wa}%0AMetode: QRIS%0A%0ATolong segera di proses ya!`;
+    window.location.href = "https://wa.me/6283845203074?text=" + msg;
+}
+
+function runLoading(text, successMsg, callback) {
+    let p = 0;
+    const loader = document.getElementById('loader');
+    const content = document.getElementById('loader-content');
+    const fill = document.getElementById('fill');
+    const perc = document.getElementById('perc');
+    const lText = document.getElementById('l-text');
+    const checkCont = document.getElementById('check-container');
+    const sText = document.getElementById('success-text');
+    
+    lText.innerText = text;
+    loader.style.display = 'flex';
+    content.style.display = 'block';
+    checkCont.style.display = 'none';
+    fill.style.width = '0%';
+    perc.innerText = '0%';
+
+    const loadInterval = setInterval(() => {
+        p += Math.floor(Math.random() * 5) + 2; 
+        if(p > 100) p = 100;
+        fill.style.width = p + '%';
+        perc.innerText = p + '%';
+        
+        if(p === 100) { 
+            clearInterval(loadInterval); 
+            content.style.display = 'none';
+            checkCont.style.display = 'block';
+            sText.innerText = successMsg;
+            setTimeout(() => { 
+                loader.style.display = 'none'; 
+                if(callback) callback();
+            }, 2000); 
+        }
+    }, 40);
+}
+
+window.onload = () => {
+    runLoading("Sedang Memuat Web...", "Welcome to MANJII iOS OFFICIAL", null);
+};
+
+function refreshSystem() {
+    runLoading(
+        "Sedang Merefresh Status System Tools MANJII iOS...", 
+        "Sukses Merefresh Status System Tools MANJII iOS", 
+        () => { console.log("System Refreshed"); }
+    );
+}
+
+function openFAQ() { document.getElementById('faq-room').classList.add('active'); }
+function closeFAQ() { document.getElementById('faq-room').classList.remove('active'); }
+
+function ask(val) {
+    const display = document.getElementById('chat-display');
+    let q = ""; let a = "";
+    if(val == '1') { q = "Apa itu Tools?"; a = "<b>Tools Manjii iOS</b> adalah perangkat lunak optimasi yang dirancang khusus untuk meningkatkan performa perangkat dan stabilitas in-game."; }
+    else if(val == '2') { q = "Apa itu Cheat?"; a = "<b>Cheat Manjii iOS</b> adalah fitur modifikasi premium yang dirancang eksklusif untuk <b>iPhone (iOS) saja</b>."; }
+    else if(val == '3') { q = "Siapakah Manjii iOS?"; a = "<b>Manjii iOS</b> adalah seorang Developer Tools & Content Creator profesional yang fokus pada pengembangan sistem modifikasi iOS."; }
+    
+    display.innerHTML += `<div class="chat-bubble" style="text-align:right; border-color:var(--neon); color:#fff;">${q}</div>`;
+    setTimeout(() => {
+        display.innerHTML += `<div class="chat-bubble chat-bot"><b>MANJII BOT:</b>${a}</div>`;
+        display.scrollTop = display.scrollHeight;
+    }, 500);
+}
+</script>
+</body>
+</html>
